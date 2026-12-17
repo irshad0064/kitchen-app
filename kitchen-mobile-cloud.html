@@ -239,7 +239,7 @@ const sk=s=>s.replace(/[^A-Za-z0-9]/g,'_'),did=(d,s,id)=>d+'_'+sk(s)+'_'+id,ovk=
 const ovg=(id,f,cv)=>{const k=ovk(id,f);return k in OV?OV[k]:(cv==null?'':cv)};
 const er=e=>toast('Cloud error: '+(e.code||e.message));
 const items=()=>{if(IT[dept])return IT[dept];if(!CATD)return[];return IT[dept]=((CATD.sec||{})[dept]||[]).map(e=>{const it=CATD.items[e.id];return it&&!it.del?{id:String(e.id),c:e.c||it.c,n:it.n,u:it.u}:null}).filter(Boolean)};
-const arrOf=id=>{const s=(ISSC&&ISSC.date===date)?ISSC:ISSDm[date],o=s&&s.bySec&&s.bySec[dept];return o&&o[id]!=null?num(o[id]):0};
+const arrOf=id=>{const s=(ISSC&&(ISSC.date===date||(date===TODAY&&ISSC.date<date)))?ISSC:ISSDm[date],o=s&&s.bySec&&s.bySec[dept];return o&&o[id]!=null?num(o[id]):0};
 const rec=()=>{const k=dept+'|'+date;if(RC[k])return RC[k];const sh=SHD[k]||{},o={};items().forEach(it=>{const s=sh[it.id]||{};o[it.id]={a:arrOf(it.id),b:ovg(it.id,'b',s.balance),d:ovg(it.id,'d',s.demand),u:'',s:s.sale==null?'':s.sale}});return RC[k]=o};
 function prevOf(it){const py=SHD[dept+'|'+shift(date,-1)]||{},p=py[it.id];if(p&&p.balance!==''&&p.balance!=null)return{v:num(p.balance),auto:true};const cur=(SHD[dept+'|'+date]||{})[it.id]||{};return{v:num(ovg(it.id,'o',cur.open)),auto:false}}
 function up(id,f,v){if(f!=='b'&&f!=='d')return;OV[ovk(id,f)]=v;const r=rec();(r[id]=r[id]||{a:0,b:'',d:'',u:'',s:''})[f]=v;calc(id);schedW(id)}
@@ -276,10 +276,11 @@ document.addEventListener('focusout',()=>{if(pendR){pendR=false;setTimeout(()=>{
 function watchSheet(){const k=dept+'|'+date;if(WK===k||!ready.c)return;WK=k;wUn.forEach(f=>f());wUn=[];RC={};const d=date,s=dept;
  [d,shift(d,-1)].forEach(dd=>wUn.push(db.collection('sheets').where('sec','==',s).where('date','==',dd).onSnapshot(q=>{const m={};q.forEach(x=>{const v=x.data();m[String(v.item)]=v});SHD[s+'|'+dd]=m;RC={};soft()},er)));
  wUn.push(db.doc('demand/'+s).onSnapshot(x=>{DDC[s]=x.exists?x.data():null},er));
- if(!(ISSC&&ISSC.date===d))wUn.push(db.doc('issues/day-'+d).onSnapshot(x=>{ISSDm[d]=x.exists?x.data():null;RC={};soft()},er))}
+ if(!(ISSC&&(ISSC.date===d||(d===TODAY&&ISSC.date<d))))wUn.push(db.doc('issues/day-'+d).onSnapshot(x=>{ISSDm[d]=x.exists?x.data():null;RC={};soft()},er))}
 function start(){if(started)return;started=true;
  unsubs.push(rLic.onSnapshot(s=>{LIC=s.exists?s.data():null;ready.l=1;soft()},er));
  unsubs.push(rCat.onSnapshot(s=>{CATD=s.exists?s.data():{items:[],sec:{}};IT={};RC={};STRUCT=true;ready.c=1;soft()},er));
+ unsubs.push(db.doc('items/profile').onSnapshot(s=>{const r=s.exists&&s.data().rest;if(r&&st.rest!==r){st.rest=r;soft()}},er));
  unsubs.push(rIssC.onSnapshot(s=>{ISSC=s.exists?s.data():null;RC={};ready.k=1;soft()},er))}
 function stop(){unsubs.forEach(f=>f());wUn.forEach(f=>f());unsubs=[];wUn=[];started=false;ready={};WK=''}
 
