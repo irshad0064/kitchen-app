@@ -230,8 +230,8 @@ function storeShare(){const l=items().filter(it=>vals(it).dem>0);if(!l.length){t
  try{if(navigator.share){navigator.share({text:t}).catch(()=>{});return}}catch(e){}
  try{navigator.clipboard.writeText(t);toast('Copied. Paste it in WhatsApp')}catch(e){toast('Sharing is not available here')}}
 const KE="irshadkwl0018@gmail.com";
-firebase.initializeApp({apiKey:"AIzaSyDUZB4AoRCNj6CjXjMFk0ee3EhcyElPWq0",authDomain:"kitchen-demand.firebaseapp.com",projectId:"kitchen-demand",storageBucket:"kitchen-demand.firebasestorage.app",messagingSenderId:"208824764360",appId:"1:208824764360:web:28f7d93d5a2d389816a2fd"});
-const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue;
+var FA=firebase.initializeApp({apiKey:"AIzaSyDUZB4AoRCNj6CjXjMFk0ee3EhcyElPWq0",authDomain:"kitchen-demand.firebaseapp.com",projectId:"kitchen-demand",storageBucket:"kitchen-demand.firebasestorage.app",messagingSenderId:"208824764360",appId:"1:208824764360:web:28f7d93d5a2d389816a2fd"},"kitchen");
+const auth=FA.auth(),db=FA.firestore(),FV=firebase.firestore.FieldValue;
 try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 let CATD=null,LIC=null,ISSC=null,ISSDm={},SHD={},DDC={},RC={},IT={},OV={},ready={},unsubs=[],wUn=[],WK='',started=false,LM='',pendR=false,tmr={},AUTO={};
 const rLic=db.doc('license/main'),rCat=db.doc('items/catalog'),rIssC=db.doc('issues/current');
